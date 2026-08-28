@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Carta Poder</title>
+<style>
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f1f3f6;
+        color: #111;
+    }
+
+    .app {
+        display: flex;
+        min-height: 100vh;
+        gap: 24px;
+        padding: 24px;
+        justify-content: center;
+    }
+
+    .panel {
+        width: 330px;
+        background: white;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.10);
+        height: fit-content;
+        position: sticky;
+        top: 24px;
+    }
+
+    .panel h2 {
+        margin: 0 0 6px;
+        font-size: 21px;
+    }
+
+    .panel p {
+        margin: 0 0 20px;
+        color: #666;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    label {
+        display: block;
+        margin: 14px 0 6px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    select, input {
+        width: 100%;
+        height: 40px;
+        border: 1px solid #c9cdd3;
+        border-radius: 7px;
+        padding: 0 10px;
+        font-size: 14px;
+        background: white;
+    }
+
+    button {
+        width: 100%;
+        border: 0;
+        border-radius: 7px;
+        height: 43px;
+        margin-top: 20px;
+        background: #303a91;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    button:hover { background: #252d76; }
+
+    button.secondary {
+        background: #eef0f8;
+        color: #303a91;
+        border: 1px solid #cbd0e7;
+        margin-top: 9px;
+    }
+
+    button.secondary:hover {
+        background: #e2e5f4;
+    }
+
+    .guia-row {
+        display: grid;
+        grid-template-columns: 1fr 34px;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .guia-row select,
+    .guia-row input {
+        min-width: 0;
+    }
+
+    .guia-row .remove-guia {
+        width: 34px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        background: #f3f3f3;
+        color: #555;
+        border: 1px solid #c9cdd3;
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    .guia-row .remove-guia:hover {
+        background: #e8e8e8;
+    }
+
+    .switch-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 42px;
+        height: 23px;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        background: #ccc;
+        border-radius: 30px;
+        transition: .2s;
+    }
+
+    .slider::before {
+        content: "";
+        position: absolute;
+        width: 17px;
+        height: 17px;
+        left: 3px;
+        top: 3px;
+        background: white;
+        border-radius: 50%;
+        transition: .2s;
+    }
+
+    .switch input:checked + .slider {
+        background: #303a91;
+    }
+
+    .switch input:checked + .slider::before {
+        transform: translateX(19px);
+    }
+
+    .firma-sello-demo {
+        width: 157.5mm;
+        height: auto;
+        margin: 0 auto 3mm;
+        display: none;
+    }
+
+    .signature-area.with-image {
+        margin-top: 10mm;
+    }
+
+    .hint {
+        font-size: 11px;
+        color: #777;
+        margin-top: 10px;
+        line-height: 1.35;
+    }
+
+    /* Hoja */
+    .sheet {
+        width: 215.9mm;
+        min-height: 279.4mm;
+        background: white;
+        padding: 18mm 15mm 14mm;
+        box-shadow: 0 4px 18px rgba(0,0,0,.13);
+        position: relative;
+    }
+
+    .header {
+        display: flex;
+        align-items: flex-end;
+        height: 25mm;
+        position: relative;
+    }
+
+    .logo {
+        width: 48mm;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .header-center {
+        flex: 1;
+        text-align: center;
+        margin-left: 3.5mm;
+        margin-right: 0;
+        margin-bottom: 0.5mm;
+    }
+
+    .title {
+        font-size: 17px;
+        font-weight: bold;
+        letter-spacing: .3px;
+        margin-bottom: 5px;
+    }
+
+    .line {
+        height: 0;
+        border-top: 2px solid #303a91;
+        width: 100%;
+    }
+
+    .date-top {
+        text-align: right;
+        margin-top: 12mm;
+        font-size: 15px;
+    }
+
+    .content {
+        margin-top: 12mm;
+        font-size: 15px;
+        line-height: 1.95;
+        text-align: justify;
+    }
+
+    .saludo {
+        font-weight: bold;
+        margin-bottom: 9mm;
+    }
+
+    .paragraph {
+        margin: 0 0 7mm;
+    }
+
+    .signature-area {
+        margin-top: 45mm;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .signature-line {
+        width: 70mm;
+        border-top: 1px solid #111;
+        margin: 0 auto 8px;
+    }
+
+    .signature-name {
+        margin-bottom: 5px;
+    }
+
+    .company {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .footer {
+        position: static;
+        margin-top: 6mm;
+        text-align: center;
+        font-size: 10.5px;
+        line-height: 1.25;
+    }
+
+    .footer .name { font-weight: bold; }
+    .footer .rfc { font-weight: normal; }
+
+    @media (max-width: 1050px) {
+        .app { flex-direction: column; align-items: center; }
+        .panel { width: min(500px, 100%); position: static; }
+        .sheet { transform-origin: top center; }
+    }
+
+    @media print {
+        @page {
+            size: letter;
+            margin: 0;
+        }
+
+        html, body {
+            width: 215.9mm;
+            height: 279.4mm;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+            overflow: hidden !important;
+        }
+
+        .app {
+            display: block;
+            width: 215.9mm;
+            height: 279.4mm;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+        }
+
+        .panel {
+            display: none !important;
+        }
+
+        .sheet {
+            display: block;
+            width: 215.9mm;
+            height: 279.4mm;
+            min-height: 0;
+            max-height: 279.4mm;
+            box-shadow: none;
+            padding: 18mm 15mm 14mm;
+            margin: 0 !important;
+            overflow: hidden !important;
+            break-after: avoid-page;
+            page-break-after: avoid;
+        }
+
+        .header {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .date-top,
+        .content,
+        .signature-area,
+        .footer {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .footer {
+            position: static;
+        }
+    }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="panel">
+        <h2>Generador de Carta Poder</h2>
+        <p>Selecciona una sola paquetería, agrega todas las guías necesarias y pulsa <b>Generar PDF</b>.</p>
+
+        <label for="nombre">Nombre</label>
+        <select id="nombre">
+            <option value="Pablo David Camacho Pérez">Pablo David Camacho Pérez</option>
+            <option value="Alexander Cruz Castellanos">Alexander Cruz Castellanos</option>
+            <option value="Jorge Ignacio López De Los Santos">Jorge Ignacio López De Los Santos</option>
+            <option value="Kristian de Jesús Cruz García">Kristian de Jesús Cruz García</option>
+            <option value="Ángel de Jesús Mendoza Vázquez">Ángel de Jesús Mendoza Vázquez</option>
+            <option value="Salomón de Jesús Álvarez García">Salomón de Jesús Álvarez García</option>
+        </select>
+
+        <label for="fecha">Fecha</label>
+        <input id="fecha" type="date">
+
+        <label for="paqueteria">Paquetería</label>
+        <select id="paqueteria">
+            <option>DHL</option>
+            <option>PAQUETEXPRESS</option>
+            <option>AEROMEXICO</option>
+            <option>TRESGUERRAS</option>
+            <option>FEDEX</option>
+            <option>CASTORES</option>
+            <option>ESTAFETA</option>
+        </select>
+
+        <label>Guías a recolectar</label>
+        <div id="guiasContainer">
+            <div class="guia-row">
+                <input class="guia" type="text" placeholder="Número de guía">
+                <button type="button" class="remove-guia" onclick="eliminarGuia(this)" title="Eliminar guía">×</button>
+            </div>
+        </div>
+
+        <button type="button" class="secondary" onclick="agregarGuia()">+ AGREGAR OTRA GUÍA</button>
+        <div class="switch-container">
+            <label class="switch">
+                <input type="checkbox" id="mostrarImagen">
+                <span class="slider"></span>
+            </label>
+            <span>Mostrar firma y sello</span>
+        </div>
+
+        <button type="button" onclick="generarPDF()">GENERAR PDF / IMPRIMIR</button>
+
+        <div class="hint">
+            La carta utiliza el formato del documento proporcionado y únicamente sustituye
+            nombre, fecha, paquetería y número de guía.
+        </div>
+    </aside>
+
+    <main class="sheet" id="carta">
+
+        <header class="header">
+            <img class="logo" src="data:image/png;base64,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" alt="VQZ Transportes">
+            <div class="header-center">
+                <div class="title">CARTA PODER</div>
+                <div class="line"></div>
+            </div>
+        </header>
+
+        <div class="date-top" id="fechaTexto">Tuxtla Gutiérrez, Chiapas; a 28 de agosto de 2026</div>
+
+        <section class="content">
+            <div class="saludo">A quien corresponda:</div>
+
+            <p class="paragraph">
+                Por la presente, yo, Luis Fernando Vázquez Reyes representante legal de VQZ Transportes,
+                con identificación oficial INE 1737077160865, otorgo poder amplio, cumplido y bastante
+                al C. <span id="nombreTexto">Pablo David Camacho Pérez</span> para que en mi nombre y
+                representación realice la recolección <span id="detalleGuias">en paquetería PAQUETEXPRESS,
+                de la guía BJX01WW3444641</span>.
+            </p>
+
+            <p class="paragraph">
+                Manifiesto que reconozco y aceptaré como válidos y legales todos los actos que mi apoderado
+                realice dentro de las facultades que por este medio le concedo.
+            </p>
+        </section>
+
+        <div class="signature-area">
+            <img id="imagenFirmaSello"
+                 src="imagen.png"
+                 alt="Imagen de ejemplo"
+                 class="firma-sello-demo">
+
+            <div class="signature-line"></div>
+            <div class="signature-name">Luis Fernando Vázquez Reyes</div>
+            <div class="company">VQZ Transportes</div>
+        </div>
+
+        <footer class="footer">
+            <div class="name">LUIS FERNANDO VAZQUEZ REYES</div>
+            <div class="rfc">RFC VARL880901KB1</div>
+            <div>LAS ROSAS MZ-01 LT.10 MODULO II C.P. 29050</div>
+            <div>TUXTLA GUTIERREZ, CHIAPAS.</div>
+            <div>+52 961 243 0493 / +52 961 213 4640 / +52 961 179 2207</div>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    const nombres = document.getElementById("nombre");
+    const fecha = document.getElementById("fecha");
+    const paqueteria = document.getElementById("paqueteria");
+    const guiasContainer = document.getElementById("guiasContainer");
+
+    // Fecha actual por defecto.
+    const ahora = new Date();
+    const yyyy = ahora.getFullYear();
+    const mm = String(ahora.getMonth() + 1).padStart(2, "0");
+    const dd = String(ahora.getDate()).padStart(2, "0");
+    fecha.value = `${yyyy}-${mm}-${dd}`;
+
+    const meses = [
+        "enero", "febrero", "marzo", "abril", "mayo", "junio",
+        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    ];
+
+    function formatoFecha(valor) {
+        if (!valor) return "";
+        const [y, m, d] = valor.split("-").map(Number);
+        return `${d} de ${meses[m - 1]} de ${y}`;
+    }
+
+    function crearFilaGuia() {
+        const row = document.createElement("div");
+        row.className = "guia-row";
+        row.innerHTML = `
+            <input class="guia" type="text" placeholder="Número de guía">
+            <button type="button" class="remove-guia" onclick="eliminarGuia(this)" title="Eliminar guía">×</button>
+        `;
+        row.querySelector(".guia").addEventListener("input", actualizarVista);
+        return row;
+    }
+
+    function agregarGuia() {
+        const nueva = crearFilaGuia();
+        guiasContainer.appendChild(nueva);
+        actualizarVista();
+        nueva.querySelector(".guia").focus();
+    }
+
+    function eliminarGuia(boton) {
+        const filas = guiasContainer.querySelectorAll(".guia-row");
+        if (filas.length === 1) return;
+        boton.closest(".guia-row").remove();
+        actualizarVista();
+    }
+
+    function obtenerGuias() {
+        return [...guiasContainer.querySelectorAll(".guia")]
+            .map(input => input.value.trim())
+            .filter(guia => guia !== "");
+    }
+
+    function actualizarVista() {
+        document.getElementById("nombreTexto").textContent = nombres.value;
+
+        const guias = obtenerGuias();
+        const detalle = document.getElementById("detalleGuias");
+
+        if (guias.length === 0) {
+            detalle.textContent =
+                `en paquetería ${paqueteria.value}, de la guía __________________`;
+        } else if (guias.length === 1) {
+            detalle.textContent =
+                `en paquetería ${paqueteria.value}, de la guía ${guias[0]}`;
+        } else {
+            detalle.textContent =
+                `en paquetería ${paqueteria.value}, de las guías ${guias.join(", ")}`;
+        }
+
+        if (fecha.value) {
+            document.getElementById("fechaTexto").textContent =
+                `Tuxtla Gutiérrez, Chiapas; a ${formatoFecha(fecha.value)}`;
+        }
+    }
+
+    nombres.addEventListener("change", actualizarVista);
+    fecha.addEventListener("change", actualizarVista);
+    paqueteria.addEventListener("change", actualizarVista);
+    guiasContainer.querySelector(".guia").addEventListener("input", actualizarVista);
+
+    const mostrarImagen = document.getElementById("mostrarImagen");
+    const imagenFirmaSello = document.getElementById("imagenFirmaSello");
+
+    mostrarImagen.addEventListener("change", function () {
+        imagenFirmaSello.style.display = this.checked ? "block" : "none";
+        document.querySelector(".signature-area")
+            .classList.toggle("with-image", this.checked);
+    });
+
+    // Inicia desactivada.
+    imagenFirmaSello.style.display = "none";
+
+    function generarPDF() {
+        actualizarVista();
+
+        if (obtenerGuias().length === 0) {
+            alert("Escribe al menos un número de guía antes de generar la carta.");
+            return;
+        }
+
+        window.print();
+    }
+
+    actualizarVista();
+</script>
+</body>
+</html>
